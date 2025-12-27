@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Builder - Create Your Professional Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* [ALL THE CSS FROM BEFORE - KEEP IT ALL] */
+        :root {
+            --primary-color: #4F46E5;
+            --primary-dark: #4338CA;
+            --primary-light: #818CF8;
+            --secondary-color: #6B7280;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --warning-color: #F59E0B;
+            
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-light: #9CA3AF;
+            
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+            --bg-tertiary: #F3F4F6;
+            --border-color: #E5E7EB;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; }
+        h3 { font-size: 1.5rem; }
+        h4 { font-size: 1.25rem; }
+        h5 { font-size: 1.125rem; }
+        h6 { font-size: 1rem; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            height: calc(100vh - 73px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sections-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .section-item {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: move;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .section-item:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-sm);
+            transform: translateX(2px);
+        }
+
+        .section-item.active {
+            border-color: var(--primary-color);
+            background-color: #EEF2FF;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .section-action-btn {
+            width: 1.5rem;
+            height: 1.5rem;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .section-action-btn:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .canvas-container {
+            background-color: var(--bg-tertiary);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .portfolio-canvas {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            min-height: calc(100vh - 200px);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .portfolio-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .customization-panel {
+            background-color: var(--bg-primary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .no-selection {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .section-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .section-type-card {
+            padding: 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .section-type-card:hover {
+            border-color: var(--primary-color);
+            background-color: #F0F9FF;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.875rem;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 250px 1fr;
+            }
+            
+            .customization-panel {
+                display: none;
+            }
+            
+            .customization-panel.active {
+                display: flex;
+                position: fixed;
+                right: 0;
+                top: 73px;
+                height: calc(100vh - 73px);
+                width: 320px;
+                z-index: 200;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .sidebar.active {
+                display: flex;
+                position: fixed;
+                left: 0;
+                top: 73px;
+                height: calc(100vh - 73px);
+                width: 280px;
+                z-index: 200;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="toolbar">
+        <div class="toolbar-section">
+            <h1 class="logo">
+                <i class="fas fa-briefcase"></i>
+                Portfolio Builder
+            </h1>
+        </div>
+        
+        <div class="toolbar-section">
+            <button id="previewBtn" class="btn btn-secondary">
+                <i class="fas fa-eye"></i>
+                Preview
+            </button>
+            <button id="saveBtn" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Save
+            </button>
+            <button id="exportBtn" class="btn btn-success">
+                <i class="fas fa-download"></i>
+                Export
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Portfolio Sections</h3>
+                <button id="addSectionBtn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i>
+                    Add Section
+                </button>
+            </div>
+            
+            <div id="sectionsList" class="sections-list">
+                <!-- Sections will be dynamically added here -->
+            </div>
+        </aside>
+
+        <div class="canvas-container">
+            <div id="portfolioCanvas" class="portfolio-canvas">
+                <div class="empty-state">
+                    <i class="fas fa-layer-group"></i>
+                    <h3>Start Building Your Portfolio</h3>
+                    <p>Click "Add Section" to begin creating your professional portfolio</p>
+                    <button class="btn btn-primary" id="addFirstSection">
+                        <i class="fas fa-plus"></i>
+                        Add Your First Section
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <aside class="customization-panel" id="customizationPanel">
+            <div class="panel-header">
+                <h3>Customize Section</h3>
+                <button id="closePanelBtn" class="btn btn-icon">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="customizationContent" class="panel-content">
+                <div class="no-selection">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <p>Select a section to customize its content and styling</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="addSectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Portfolio Section</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="section-types-grid">
+                    <div class="section-type-card" data-section-type="hero">
+                        <i class="fas fa-user"></i>
+                        <h4>Hero/About</h4>
+                        <p>Introduction and personal information</p>
+                    </div>
+                    <div class="section-type-card" data-section-type="experience">
+                        <i class="fas fa-briefcase"></i>
+                        <h4>Experience</h4>
+                        <p>Work history and professional experience</p>
+                    </div>
+                    <div class="section-type-card" data-section-type="skills">
+                        <i class="fas fa-code"></i>
+                        <h4>Skills</h4>
+                        <p>Technical and professional skills</p>
+                    </div>
+                    <div class="section-type-card" data-section-type="projects">
+                        <i class="fas fa-project-diagram"></i>
+                        <h4>Projects</h4>
+                        <p>Featured projects and portfolio pieces</p>
+                    </div>
+                    <div class="section-type-card" data-section-type="education">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h4>Education</h4>
+                        <p>Educational background and qualifications</p>
+                    </div>
+                    <div class="section-type-card" data-section-type="contact">
+                        <i class="fas fa-envelope"></i>
+                        <h4>Contact</h4>
+                        <p>Contact information and social links</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Portfolio</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <button id="exportHTMLBtn" class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;">
+                        <i class="fas fa-file-code"></i>
+                        Export as HTML
+                    </button>
+                    <button id="exportPDFBtn" class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;">
+                        <i class="fas fa-file-pdf"></i>
+                        Export as PDF
+                    </button>
+                    <button id="printBtn" class="btn btn-secondary" style="width: 100%;">
+                        <i class="fas fa-print"></i>
+                        Print Portfolio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Portfolio Builder Application
+        class PortfolioBuilder {
+            constructor() {
+                this.sections = [];
+                this.currentSectionId = null;
+                this.sectionIdCounter = 1;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadFromLocalStorage();
+                this.renderSections();
+            }
+
+            setupEventListeners() {
+                // Toolbar buttons
+                document.getElementById('previewBtn').addEventListener('click', () => this.togglePreviewMode());
+                document.getElementById('saveBtn').addEventListener('click', () => this.saveToLocalStorage());
+                document.getElementById('exportBtn').addEventListener('click', () => this.showModal('exportModal'));
+                document.getElementById('addSectionBtn').addEventListener('click', () => this.showModal('addSectionModal'));
+                document.getElementById('addFirstSection').addEventListener('click', () => this.showModal('addSectionModal'));
+                
+                // Customization panel
+                document.getElementById('closePanelBtn').addEventListener('click', () => this.closeCustomizationPanel());
+                
+                // Modals
+                document.querySelectorAll('.modal-close').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const modal = e.target.closest('.modal');
+                        modal.classList.remove('active');
+                    });
+                });
+
+                // Section type cards
+                document.querySelectorAll('.section-type-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const sectionType = e.currentTarget.dataset.sectionType;
+                        this.addSection(sectionType);
+                        this.closeModal('addSectionModal');
+                    });
+                });
+
+                // Export buttons
+                document.getElementById('exportHTMLBtn').addEventListener('click', () => this.exportAsHTML());
+                document.getElementById('exportPDFBtn').addEventListener('click', () => this.exportAsPDF());
+                document.getElementById('printBtn').addEventListener('click', () => this.printPortfolio());
+
+                // Close modals on outside click
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            modal.classList.remove('active');
+                        }
+                    });
+                });
+            }
+
+            addSection(type) {
+                const section = {
+                    id: `section-${this.sectionIdCounter++}`,
+                    type: type,
+                    title: this.getDefaultTitle(type),
+                    content: this.getDefaultContent(type),
+                    order: this.sections.length
+                };
+
+                this.sections.push(section);
+                this.renderSections();
+                this.showCustomizationPanel(section.id);
+                this.saveToLocalStorage();
+            }
+
+            getDefaultTitle(type) {
+                const titles = {
+                    hero: 'About Me',
+                    experience: 'Professional Experience',
+                    skills: 'Technical Skills',
+                    projects: 'Featured Projects',
+                    education: 'Education',
+                    contact: 'Get In Touch'
+                };
+                return titles[type] || 'Section';
+            }
+
+            getDefaultContent(type) {
+                switch(type) {
+                    case 'hero':
+                        return {
+                            name: 'John Doe',
+                            subtitle: 'Full Stack Developer',
+                            description: 'Passionate developer with 5+ years of experience building web applications.',
+                            primaryButtonText: 'Contact Me',
+                            secondaryButtonText: 'View Projects'
+                        };
+                    case 'experience':
+                        return [{
+                            title: 'Senior Developer',
+                            company: 'Tech Corp',
+                            date: '2020 - Present',
+                            description: 'Led development of multiple web applications.'
+                        }];
+                    case 'skills':
+                        return [
+                            { name: 'JavaScript', level: 5 },
+                            { name: 'React', level: 4 },
+                            { name: 'Node.js', level: 4 }
+                        ];
+                    case 'projects':
+                        return [{
+                            title: 'E-commerce Platform',
+                            description: 'Full-featured online shopping platform.',
+                            technologies: ['React', 'Node.js', 'MongoDB']
+                        }];
+                    case 'education':
+                        return [{
+                            degree: 'B.Sc. Computer Science',
+                            school: 'University of Technology',
+                            date: '2016 - 2020'
+                        }];
+                    case 'contact':
+                        return {
+                            email: 'john@example.com',
+                            phone: '+1 (555) 123-4567',
+                            linkedin: 'linkedin.com/in/johndoe',
+                            github: 'github.com/johndoe'
+                        };
+                    default:
+                        return {};
+                }
+            }
+
+            removeSection(sectionId) {
+                this.sections = this.sections.filter(s => s.id !== sectionId);
+                this.renderSections();
+                this.closeCustomizationPanel();
+                this.saveToLocalStorage();
+            }
+
+            renderSections() {
+                const canvas = document.getElementById('portfolioCanvas');
+                const sectionsList = document.getElementById('sectionsList');
+                
+                if (this.sections.length === 0) {
+                    canvas.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-layer-group"></i>
+                            <h3>Start Building Your Portfolio</h3>
+                            <p>Click "Add Section" to begin creating your professional portfolio</p>
+                            <button class="btn btn-primary" id="addFirstSection">
+                                <i class="fas fa-plus"></i>
+                                Add Your First Section
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('addFirstSection').addEventListener('click', () => this.showModal('addSectionModal'));
+                    sectionsList.innerHTML = '';
+                    return;
+                }
+
+                // Render canvas
+                canvas.innerHTML = this.sections.map(section => this.renderSection(section)).join('');
+                
+                // Render sidebar
+                sectionsList.innerHTML = this.sections.map(section => this.renderSectionListItem(section)).join('');
+                
+                // Add event listeners to new sections
+                this.sections.forEach(section => {
+                    const sectionEl = document.querySelector(`[data-section-id="${section.id}"]`);
+                    if (sectionEl) {
+                        sectionEl.addEventListener('click', () => this.showCustomizationPanel(section.id));
+                    }
+                });
+            }
+
+            renderSection(section) {
+                let content = '';
+                switch(section.type) {
+                    case 'hero':
+                        content = `
+                            <div class="hero-content">
+                                <h1>${section.content.name || 'Your Name'}</h1>
+                                <p class="subtitle">${section.content.subtitle || 'Professional Title'}</p>
+                                <p>${section.content.description || 'Description'}</p>
+                                <div style="margin-top: 1rem;">
+                                    <button class="btn btn-primary">${section.content.primaryButtonText || 'Contact Me'}</button>
+                                    <button class="btn btn-secondary">${section.content.secondaryButtonText || 'View Projects'}</button>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'experience':
+                        content = section.content.map(exp => `
+                            <div class="experience-item" style="margin-bottom: 1rem; padding: 1rem; border-left: 3px solid var(--primary-color);">
+                                <h3>${exp.title || 'Job Title'}</h3>
+                                <p><strong>${exp.company || 'Company'}</strong> | ${exp.date || 'Date'}</p>
+                                <p>${exp.description || 'Description'}</p>
+                            </div>
+                        `).join('');
+                        break;
+                    case 'skills':
+                        content = `
+                            <div class="skills-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                                ${section.content.map(skill => `
+                                    <div class="skill-item" style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--border-radius);">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                            <strong>${skill.name || 'Skill'}</strong>
+                                            <span>${'★'.repeat(skill.level || 3)}${'☆'.repeat(5 - (skill.level || 3))}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                        break;
+                    case 'projects':
+                        content = `
+                            <div class="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+                                ${section.content.map(project => `
+                                    <div class="project-card" style="border: 1px solid var(--border-color); border-radius: var(--border-radius); overflow: hidden;">
+                                        <div style="background: var(--primary-color); color: white; padding: 1rem;">
+                                            <h3 style="margin: 0;">${project.title || 'Project'}</h3>
+                                        </div>
+                                        <div style="padding: 1rem;">
+                                            <p>${project.description || 'Description'}</p>
+                                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                                ${(project.technologies || []).map(tech => `
+                                                    <span style="background: var(--bg-tertiary); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem;">
+                                                        ${tech}
+                                                    </span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                        break;
+                    case 'education':
+                        content = section.content.map(edu => `
+                            <div class="education-item" style="margin-bottom: 1rem; padding: 1rem; border-left: 3px solid var(--success-color);">
+                                <h3>${edu.degree || 'Degree'}</h3>
+                                <p><strong>${edu.school || 'School'}</strong> | ${edu.date || 'Date'}</p>
+                            </div>
+                        `).join('');
+                        break;
+                    case 'contact':
+                        content = `
+                            <div class="contact-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--border-radius);">
+                                    <i class="fas fa-envelope" style="color: var(--primary-color);"></i>
+                                    <div>
+                                        <strong>Email</strong>
+                                        <p>${section.content.email || 'email@example.com'}</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--border-radius);">
+                                    <i class="fas fa-phone" style="color: var(--primary-color);"></i>
+                                    <div>
+                                        <strong>Phone</strong>
+                                        <p>${section.content.phone || '+1 (555) 123-4567'}</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--border-radius);">
+                                    <i class="fab fa-linkedin" style="color: var(--primary-color);"></i>
+                                    <div>
+                                        <strong>LinkedIn</strong>
+                                        <p>${section.content.linkedin || 'linkedin.com/in/username'}</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--border-radius);">
+                                    <i class="fab fa-github" style="color: var(--primary-color);"></i>
+                                    <div>
+                                        <strong>GitHub</strong>
+                                        <p>${section.content.github || 'github.com/username'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                }
+
+                return `
+                    <div class="portfolio-section" data-section-id="${section.id}">
+                        <h2>${section.title}</h2>
+                        ${content}
+                    </div>
+                `;
+            }
+
+            renderSectionListItem(section) {
+                return `
+                    <div class="section-item ${this.currentSectionId === section.id ? 'active' : ''}" data-section-id="${section.id}">
+                        <div class="section-header">
+                            <span class="section-title">${section.title}</span>
+                            <div class="section-actions">
+                                <button class="section-action-btn edit" onclick="event.stopPropagation(); portfolioBuilder.showCustomizationPanel('${section.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="section-action-btn delete" onclick="event.stopPropagation(); portfolioBuilder.removeSection('${section.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            showCustomizationPanel(sectionId) {
+                this.currentSectionId = sectionId;
+                const section = this.sections.find(s => s.id === sectionId);
+                if (!section) return;
+
+                const panel = document.getElementById('customizationPanel');
+                const content = document.getElementById('customizationContent');
+                
+                panel.classList.add('active');
+                content.innerHTML = this.generateCustomizationForm(section);
+                
+                // Add form event listeners
+                this.setupCustomizationForm(section);
+            }
+
+            generateCustomizationForm(section) {
+                let formContent = `
+                    <div class="form-group">
+                        <label class="form-label">Section Title</label>
+                        <input type="text" class="form-input" id="sectionTitle" value="${section.title}">
+                    </div>
+                `;
+
+                switch(section.type) {
+                    case 'hero':
+                        formContent += `
+                            <div class="form-group">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-input" id="heroName" value="${section.content.name}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Subtitle</label>
+                                <input type="text" class="form-input" id="heroSubtitle" value="${section.content.subtitle}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-textarea" id="heroDescription">${section.content.description}</textarea>
+                            </div>
+                        `;
+                        break;
+                    case 'experience':
+                        formContent += `
+                            <div class="form-group">
+                                <label class="form-label">Experience Items</label>
+                                ${section.content.map((exp, index) => `
+                                    <div style="border: 1px solid var(--border-color); padding: 1rem; margin-bottom: 1rem; border-radius: var(--border-radius);">
+                                        <div class="form-group">
+                                            <label class="form-label">Job Title</label>
+                                            <input type="text" class="form-input" data-index="${index}" data-field="title" value="${exp.title}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Company</label>
+                                            <input type="text" class="form-input" data-index="${index}" data-field="company" value="${exp.company}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Date</label>
+                                            <input type="text" class="form-input" data-index="${index}" data-field="date" value="${exp.date}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Description</label>
+                                            <textarea class="form-textarea" data-index="${index}" data-field="description">${exp.description}</textarea>
+                                        </div>
+                                        <button type="button" class="btn btn-sm" onclick="portfolioBuilder.removeExperienceItem(${index})" style="background: var(--danger-color); color: white;">Remove</button>
+                                    </div>
+                                `).join('')}
+                                <button type="button" class="btn btn-primary btn-sm" onclick="portfolioBuilder.addExperienceItem()">Add Experience</button>
+                            </div>
+                        `;
+                        break;
+                    case 'skills':
+                        formContent += `
+                            <div class="form-group">
+                                <label class="form-label">Skills</label>
+                                ${section.content.map((skill, index) => `
+                                    <div style="border: 1px solid var(--border-color); padding: 1rem; margin-bottom: 1rem; border-radius: var(--border-radius);">
+                                        <div class="form-group">
+                                            <label class="form-label">Skill Name</label>
+                                            <input type="text" class="form-input" data-index="${index}" data-field="name" value="${skill.name}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Level (1-5)</label>
+                                            <select class="form-input" data-index="${index}" data-field="level">
+                                                ${[1,2,3,4,5].map(num => `
+                                                    <option value="${num}" ${num === skill.level ? 'selected' : ''}>${num}</option>
+                                                `).join('')}
+                                            </select>
+                                        </div>
+                                        <button type="button" class="btn btn-sm" onclick="portfolioBuilder.removeSkillItem(${index})" style="background: var(--danger-color); color: white;">Remove</button>
+                                    </div>
+                                `).join('')}
+                                <button type="button" class="btn btn-primary btn-sm" onclick="portfolioBuilder.addSkillItem()">Add Skill</button>
+                            </div>
+                        `;
+                        break;
+                }
+
+                return formContent;
+            }
+
+            setupCustomizationForm(section) {
+                // Update section title
+                document.getElementById('sectionTitle').addEventListener('input', (e) => {
+                    section.title = e.target.value;
+                    this.saveToLocalStorage();
+                    this.renderSections();
+                });
+
+                // Update hero fields
+                if (section.type === 'hero') {
+                    ['heroName', 'heroSubtitle', 'heroDescription'].forEach(fieldId => {
+                        const field = document.getElementById(fieldId);
+                        if (field) {
+                            const prop = fieldId.replace('hero', '').toLowerCase();
+                            field.addEventListener('input', (e) => {
+                                section.content[prop] = e.target.value;
+                                this.saveToLocalStorage();
+                                this.renderSections();
+                            });
+                        }
+                    });
+                }
+            }
+
+            addExperienceItem() {
+                const section = this.sections.find(s => s.id === this.currentSectionId);
+                if (section && section.type === 'experience') {
+                    section.content.push({
+                        title: 'New Position',
+                        company: 'Company',
+                        date: '2023 - Present',
+                        description: 'Description'
+                    });
+                    this.showCustomizationPanel(this.currentSectionId);
+                }
+            }
+
+            removeExperienceItem(index) {
+                const section = this.sections.find(s => s.id === this.currentSectionId);
+                if (section && section.type === 'experience') {
+                    section.content.splice(index, 1);
+                    this.showCustomizationPanel(this.currentSectionId);
+                }
+            }
+
+            addSkillItem() {
+                const section = this.sections.find(s => s.id === this.currentSectionId);
+                if (section && section.type === 'skills') {
+                    section.content.push({
+                        name: 'New Skill',
+                        level: 3
+                    });
+                    this.showCustomizationPanel(this.currentSectionId);
+                }
+            }
+
+            removeSkillItem(index) {
+                const section = this.sections.find(s => s.id === this.currentSectionId);
+                if (section && section.type === 'skills') {
+                    section.content.splice(index, 1);
+                    this.showCustomizationPanel(this.currentSectionId);
+                }
+            }
+
+            closeCustomizationPanel() {
+                this.currentSectionId = null;
+                document.getElementById('customizationPanel').classList.remove('active');
+                document.getElementById('customizationContent').innerHTML = `
+                    <div class="no-selection">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <p>Select a section to customize its content and styling</p>
+                    </div>
+                `;
+            }
+
+            togglePreviewMode() {
+                const canvas = document.getElementById('portfolioCanvas');
+                const previewBtn = document.getElementById('previewBtn');
+                
+                if (canvas.classList.contains('preview-mode')) {
+                    canvas.classList.remove('preview-mode');
+                    previewBtn.innerHTML = '<i class="fas fa-eye"></i> Preview';
+                    previewBtn.classList.remove('btn-success');
+                    previewBtn.classList.add('btn-secondary');
+                } else {
+                    canvas.classList.add('preview-mode');
+                    previewBtn.innerHTML = '<i class="fas fa-edit"></i> Edit';
+                    previewBtn.classList.remove('btn-secondary');
+                    previewBtn.classList.add('btn-success');
+                }
+            }
+
+            showModal(modalId) {
+                document.getElementById(modalId).classList.add('active');
+            }
+
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+
+            saveToLocalStorage() {
+                const data = {
+                    sections: this.sections,
+                    sectionIdCounter: this.sectionIdCounter
+                };
+                localStorage.setItem('portfolioBuilder', JSON.stringify(data));
+                alert('Portfolio saved successfully!');
+            }
+
+            loadFromLocalStorage() {
+                const saved = localStorage.getItem('portfolioBuilder');
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        this.sections = data.sections || [];
+                        this.sectionIdCounter = data.sectionIdCounter || 1;
+                    } catch (e) {
+                        console.error('Error loading saved data:', e);
+                    }
+                }
+            }
+
+            exportAsHTML() {
+                const element = document.getElementById('portfolioCanvas');
+                const html = element.innerHTML;
+                const blob = new Blob([html], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'portfolio.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.closeModal('exportModal');
+            }
+
+            exportAsPDF() {
+                const element = document.getElementById('portfolioCanvas');
+                const opt = {
+                    margin: 1,
+                    filename: 'portfolio.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(element).save();
+                this.closeModal('exportModal');
+            }
+
+            printPortfolio() {
+                window.print();
+                this.closeModal('exportModal');
+            }
+        }
+
+        // Initialize the application
+        let portfolioBuilder;
+        document.addEventListener('DOMContentLoaded', () => {
+            portfolioBuilder = new PortfolioBuilder();
+            
+            // Mobile menu toggle
+            const menuToggle = document.createElement('button');
+            menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            menuToggle.style.cssText = 'position: fixed; top: 80px; left: 10px; z-index: 1000; background: var(--primary-color); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; display: none; cursor: pointer;';
+            
+            document.body.appendChild(menuToggle);
+            
+            menuToggle.addEventListener('click', () => {
+                document.querySelector('.sidebar').classList.toggle('active');
+            });
+            
+            // Show/hide menu toggle based on screen size
+            function updateMenuToggle() {
+                if (window.innerWidth <= 768) {
+                    menuToggle.style.display = 'flex';
+                    menuToggle.style.alignItems = 'center';
+                    menuToggle.style.justifyContent = 'center';
+                } else {
+                    menuToggle.style.display = 'none';
+                }
+            }
+            
+            window.addEventListener('resize', updateMenuToggle);
+            updateMenuToggle();
+        });
+    </script>
+</body>
+</html>
